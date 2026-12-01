@@ -36,7 +36,6 @@ Implementasi **Module 10** untuk proyek mata kuliah **Pemrograman Fungsional** (
 │   ├── test_module10.py                # Unit tests M10.1–M10.8 & kontrak dasar
 │   ├── test_functional_properties.py   # AST purity check (0 print/open/.append) & properti PF
 │   └── test_integration_and_edges.py   # Integrasi Modul 1/2/3/11, kasus tepi, & Live HTTP API
-├── PRESENTATION_GUIDE.md               # Skrip demo 5 menit & Q&A sesuai rubrik penilaian
 └── requirements.txt
 ```
 
