@@ -1,22 +1,26 @@
-def compare_before_after(before_image, after_image):
-    return {
-        "before": before_image,
-        "after": after_image
-    }
+"""M10.2 - Backward-compatible shim ke src.pure.before_after."""
 
+import sys
+from pathlib import Path
 
-# Test
-before = {
-    "image_path": "data/image_01.tif",
-    "acquisition_date": "2026-01-10"
-}
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from src.pure.before_after import (
+        compare_before_after,
+        select_before_after_sessions,
+    )
+else:
+    from .pure.before_after import (
+        compare_before_after,
+        select_before_after_sessions,
+    )
 
-after = {
-    "image_path": "data/image_02.tif",
-    "acquisition_date": "2026-02-10"
-}
+__all__ = ["compare_before_after", "select_before_after_sessions"]
 
-result = compare_before_after(before, after)
-
-print("Before:", result["before"])
-print("After:", result["after"])
+if __name__ == "__main__":
+    result = compare_before_after(
+        {"image_path": "data/session_2026_01_before.png", "acquisition_date": "2026-01-10"},
+        {"image_path": "data/session_2026_02_after.png", "acquisition_date": "2026-02-10"},
+    )
+    print("=== M10.2 BEFORE-AND-AFTER COMPARISON ===")
+    print(result)

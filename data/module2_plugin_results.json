@@ -1,0 +1,240 @@
+{
+  "source_module": "Module 2: Plugin System & Extension Manager (plugin_manager/result_store.rs schema)",
+  "plugin_results": {
+    "session-2026-01": {
+      "pluginRuns": [
+        {
+          "id": "run-m5-202601",
+          "imageId": "img-20260110-001",
+          "sessionId": "session-2026-01",
+          "pluginId": "vegetation-coverage-analytics",
+          "executionId": "exec-202601-m5",
+          "metrics": {
+            "coverage_percentage": 61.67,
+            "vegetation_coverage_by_location": {
+              "area-A": 60.0,
+              "area-B": 50.0,
+              "area-C": 75.0
+            },
+            "classification": "high"
+          },
+          "artifacts": {
+            "vegetation_mask": {
+              "file_path": "data/session_2026_01_before.png",
+              "format": "image/png",
+              "bounds": [116.850, -1.160, 116.880, -1.140]
+            }
+          },
+          "createdAt": "2026-01-10T08:30:00Z"
+        },
+        {
+          "id": "run-m8-202601",
+          "imageId": "img-20260110-001",
+          "sessionId": "session-2026-01",
+          "pluginId": "rgb-land-cover-classification",
+          "executionId": "exec-202601-m8",
+          "metrics": {
+            "land_cover_classes": {
+              "area-A": "vegetation",
+              "area-B": "water",
+              "area-C": "bare_soil"
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-01-10T08:31:00Z"
+        },
+        {
+          "id": "run-m7-202601",
+          "imageId": "img-20260110-001",
+          "sessionId": "session-2026-01",
+          "pluginId": "tree-detection-counting",
+          "executionId": "exec-202601-m7",
+          "metrics": {
+            "tree_counts": {
+              "area-A": 120,
+              "area-B": 80,
+              "area-C": 50
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-01-10T08:32:00Z"
+        }
+      ],
+      "spatial_metadata": {
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]],
+        "geometries": {
+          "area-A": {
+            "type": "Polygon",
+            "coordinates": [[[116.850, -1.160], [116.860, -1.160], [116.860, -1.140], [116.850, -1.140], [116.850, -1.160]]]
+          },
+          "area-B": {
+            "type": "Polygon",
+            "coordinates": [[[116.860, -1.160], [116.870, -1.160], [116.870, -1.140], [116.860, -1.140], [116.860, -1.160]]]
+          },
+          "area-C": {
+            "type": "Polygon",
+            "coordinates": [[[116.870, -1.160], [116.880, -1.160], [116.880, -1.140], [116.870, -1.140], [116.870, -1.160]]]
+          }
+        }
+      }
+    },
+    "session-2026-02": {
+      "pluginRuns": [
+        {
+          "id": "run-m5-202602",
+          "imageId": "img-20260210-001",
+          "sessionId": "session-2026-02",
+          "pluginId": "vegetation-coverage-analytics",
+          "executionId": "exec-202602-m5",
+          "metrics": {
+            "coverage_percentage": 59.67,
+            "vegetation_coverage_by_location": {
+              "area-A": 72.0,
+              "area-B": 52.0,
+              "area-C": 55.0
+            },
+            "classification": "medium"
+          },
+          "artifacts": {
+            "vegetation_mask": {
+              "file_path": "data/session_2026_02_after.png",
+              "format": "image/png",
+              "bounds": [116.850, -1.160, 116.880, -1.140]
+            }
+          },
+          "createdAt": "2026-02-10T09:00:00Z"
+        },
+        {
+          "id": "run-m8-202602",
+          "imageId": "img-20260210-001",
+          "sessionId": "session-2026-02",
+          "pluginId": "rgb-land-cover-classification",
+          "executionId": "exec-202602-m8",
+          "metrics": {
+            "land_cover_classes": {
+              "area-A": "built_up",
+              "area-B": "water",
+              "area-C": "vegetation"
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-02-10T09:01:00Z"
+        },
+        {
+          "id": "run-m7-202602",
+          "imageId": "img-20260210-001",
+          "sessionId": "session-2026-02",
+          "pluginId": "tree-detection-counting",
+          "executionId": "exec-202602-m7",
+          "metrics": {
+            "tree_counts": {
+              "area-A": 105,
+              "area-B": 95,
+              "area-C": 50
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-02-10T09:02:00Z"
+        }
+      ],
+      "spatial_metadata": {
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]],
+        "geometries": {
+          "area-A": {
+            "type": "Polygon",
+            "coordinates": [[[116.850, -1.160], [116.860, -1.160], [116.860, -1.140], [116.850, -1.140], [116.850, -1.160]]]
+          },
+          "area-B": {
+            "type": "Polygon",
+            "coordinates": [[[116.860, -1.160], [116.870, -1.160], [116.870, -1.140], [116.860, -1.140], [116.860, -1.160]]]
+          },
+          "area-C": {
+            "type": "Polygon",
+            "coordinates": [[[116.870, -1.160], [116.880, -1.160], [116.880, -1.140], [116.870, -1.140], [116.870, -1.160]]]
+          }
+        }
+      }
+    },
+    "session-2026-03": {
+      "pluginRuns": [
+        {
+          "id": "run-m5-202603",
+          "imageId": "img-20260315-001",
+          "sessionId": "session-2026-03",
+          "pluginId": "vegetation-coverage-analytics",
+          "executionId": "exec-202603-m5",
+          "metrics": {
+            "coverage_percentage": 67.5,
+            "vegetation_coverage_by_location": {
+              "area-A": 68.5,
+              "area-B": 56.0,
+              "area-C": 78.0
+            },
+            "classification": "high"
+          },
+          "artifacts": {
+            "vegetation_mask": {
+              "file_path": "data/session_2026_03_latest.png",
+              "format": "image/png",
+              "bounds": [116.850, -1.160, 116.880, -1.140]
+            }
+          },
+          "createdAt": "2026-03-15T08:40:00Z"
+        },
+        {
+          "id": "run-m8-202603",
+          "imageId": "img-20260315-001",
+          "sessionId": "session-2026-03",
+          "pluginId": "rgb-land-cover-classification",
+          "executionId": "exec-202603-m8",
+          "metrics": {
+            "land_cover_classes": {
+              "area-A": "built_up",
+              "area-B": "water",
+              "area-C": "vegetation"
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-03-15T08:41:00Z"
+        },
+        {
+          "id": "run-m7-202603",
+          "imageId": "img-20260315-001",
+          "sessionId": "session-2026-03",
+          "pluginId": "tree-detection-counting",
+          "executionId": "exec-202603-m7",
+          "metrics": {
+            "tree_counts": {
+              "area-A": 98,
+              "area-B": 108,
+              "area-C": 74
+            }
+          },
+          "artifacts": {},
+          "createdAt": "2026-03-15T08:42:00Z"
+        }
+      ],
+      "spatial_metadata": {
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]],
+        "geometries": {
+          "area-A": {
+            "type": "Polygon",
+            "coordinates": [[[116.850, -1.160], [116.860, -1.160], [116.860, -1.140], [116.850, -1.140], [116.850, -1.160]]]
+          },
+          "area-B": {
+            "type": "Polygon",
+            "coordinates": [[[116.860, -1.160], [116.870, -1.160], [116.870, -1.140], [116.860, -1.140], [116.860, -1.160]]]
+          },
+          "area-C": {
+            "type": "Polygon",
+            "coordinates": [[[116.870, -1.160], [116.880, -1.160], [116.880, -1.140], [116.870, -1.140], [116.870, -1.160]]]
+          }
+        }
+      }
+    },
+    "session-empty": {
+      "pluginRuns": [],
+      "spatial_metadata": {}
+    }
+  }
+}

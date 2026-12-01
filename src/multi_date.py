@@ -1,31 +1,39 @@
-def manage_multi_date_images(images):
-    grouped_images = {}
+"""M10.1 - Backward-compatible shim ke src.pure.multi_date."""
 
-    for image in images:
-        date = image["acquisition_date"]
+import sys
+from pathlib import Path
 
-        if date not in grouped_images:
-            grouped_images[date] = []
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from src.pure.multi_date import (
+        extract_session_images,
+        manage_multi_date_images,
+        parse_iso_date,
+        sort_observations_by_date,
+        validate_image_record,
+    )
+else:
+    from .pure.multi_date import (
+        extract_session_images,
+        manage_multi_date_images,
+        parse_iso_date,
+        sort_observations_by_date,
+        validate_image_record,
+    )
 
-        grouped_images[date].append(image["image_path"])
-
-    return grouped_images
-
-images = [
-    {
-        "image_path": "data/image_01.tif",
-        "acquisition_date": "2026-01-10"
-    },
-    {
-        "image_path": "data/image_02.tif",
-        "acquisition_date": "2026-02-10"
-    },
-    {
-        "image_path": "data/image_03.tif",
-        "acquisition_date": "2026-02-10"
-    }
+__all__ = [
+    "extract_session_images",
+    "manage_multi_date_images",
+    "parse_iso_date",
+    "sort_observations_by_date",
+    "validate_image_record",
 ]
 
-result = manage_multi_date_images(images)
-
-print(result)
+if __name__ == "__main__":
+    sample_images = [
+        {"image_path": "data/session_2026_02_after.png", "acquisition_date": "2026-02-10"},
+        {"image_path": "data/session_2026_01_before.png", "acquisition_date": "2026-01-10"},
+        {"image_path": "data/session_2026_03_latest.png", "acquisition_date": "2026-02-10"},
+    ]
+    print("=== M10.1 MULTI-DATE IMAGE MANAGEMENT ===")
+    print(manage_multi_date_images(sample_images))

@@ -1,23 +1,28 @@
-def calculate_vegetation_change(before_coverage, after_coverage):
-    change = after_coverage - before_coverage
+"""M10.3 - Backward-compatible shim ke src.pure.vegetation_coverage."""
 
-    return {
-        "before": before_coverage,
-        "after": after_coverage,
-        "change": change
-    }
+import sys
+from pathlib import Path
 
-
-if __name__ == "__main__":
-    # Dummy data untuk testing
-    before_coverage = 60.0
-    after_coverage = 72.0
-
-    result = calculate_vegetation_change(
-        before_coverage,
-        after_coverage
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from src.pure.vegetation_coverage import (
+        calculate_vegetation_change,
+        calculate_vegetation_coverage_by_location,
+        summarize_vegetation_changes,
+    )
+else:
+    from .pure.vegetation_coverage import (
+        calculate_vegetation_change,
+        calculate_vegetation_coverage_by_location,
+        summarize_vegetation_changes,
     )
 
-    print("Before :", result["before"], "%")
-    print("After  :", result["after"], "%")
-    print("Change :", result["change"], "percentage points")
+__all__ = [
+    "calculate_vegetation_change",
+    "calculate_vegetation_coverage_by_location",
+    "summarize_vegetation_changes",
+]
+
+if __name__ == "__main__":
+    print("=== M10.3 VEGETATION COVERAGE CHANGE ===")
+    print(calculate_vegetation_change(60.0, 72.0))

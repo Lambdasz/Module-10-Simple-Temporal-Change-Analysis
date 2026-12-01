@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aerial Analysis — Module 10: Simple Temporal Change Analysis</title>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@400;600&display=swap"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    /* ==========================================================================
+       Aerial Analysis AppShell (diselaraskan dengan src/shell/style.css Modul 11)
+       + Module 10 Page (diselaraskan dengan Module10Page.css & Module11Page.tsx)
+       ========================================================================== */
+    :root {
+      --m10-font: "DM Sans", Bahnschrift, "Segoe UI", system-ui, sans-serif;
+      --m10-bg: #f1f2f4;
+      --m10-panel: #ffffff;
+      --m10-surface-muted: #f5f7fa;
+      --m10-border: #e3e7ee;
+      --m10-border-strong: #d5dbe5;
+      --m10-text: #1b1f27;
+      --m10-text-body: #3b4352;
+      --m10-text-muted: #5b6472;
+      --m10-blue: #1f6feb;
+      --m10-blue-deep: #1d4ed8;
+      --m10-blue-soft: #eef4ff;
+      --m10-blue-border: #dbe5ff;
+      --m10-green: #15803d;
+      --m10-green-soft: #ecfdf5;
+      --m10-green-border: #bbf7d0;
+      --m10-amber: #b45309;
+      --m10-amber-soft: #fffbeb;
+      --m10-amber-border: #fde68a;
+      --m10-red: #b42318;
+      --m10-red-soft: #fef2f2;
+      --m10-red-border: #fecaca;
+      --m10-radius-panel: 14px;
+      --m10-radius-tile: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #eceef0;
+      color: #1b1f27;
+      font-family: var(--m10-font);
+    }
+
+    /* AppShell (exact match src/shell/style.css) --------------------------- */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #eceef0;
+      color: #1b1f27;
+    }
+
+    .app-shell_navbar {
+      flex: 0 0 auto;
+      height: 64px;
+      padding: 0 28px;
+      background-color: #f1f2f4;
+      color: #1b1f27;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(17, 20, 24, 0.06);
+      z-index: 30;
+    }
+
+    .app-shell_navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.28em;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .app-shell_navbar-bold { font-weight: 600; }
+
+    .app-shell_navbar-end {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .app-shell_project-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid rgba(17, 20, 24, 0.14);
+      border-radius: 10px;
+      background: #ffffff;
+      color: #1b1f27;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .app-shell_body {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+    }
+
+    .app-shell_sidebar {
+      flex: 0 0 250px;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      padding: 0 14px 16px;
+      overflow-y: auto;
+      background-color: #f8f8f9;
+      color: #1b1f27;
+      border-right: 1px solid rgba(17, 20, 24, 0.06);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell_sidebar { display: none; }
+    }
+
+    .app-shell_menu {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0 0 12px;
+      padding: 16px 0 0;
+      list-style: none;
+    }
+
+    .app-shell_item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #8a919c;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .app-shell_item:hover {
+      background: rgba(17, 20, 24, 0.04);
+      color: #1b1f27;
+    }
+    .app-shell_item--active,
+    .app-shell_item--active:hover {
+      font-weight: 700;
+      background-color: #e2edff;
+      color: #1f6feb;
+    }
+    .app-shell_icon {
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .app-shell_sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--m10-border);
+      font-size: 11.5px;
+      color: var(--m10-text-muted);
+      line-height: 1.5;
+    }
+    .app-shell_sidebar-footer strong {
+      display: block;
+      color: var(--m10-text);
+      margin-bottom: 4px;
+    }
+
+    .app-shell_content {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 26px 48px;
+      background-color: #f1f2f4;
+    }
+
+    /* Module 10 Content ---------------------------------------------------- */
+    .m10-page {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .m10-panel {
+      background: var(--m10-panel);
+      border: 1px solid var(--m10-border);
+      border-radius: var(--m10-radius-panel);
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(17, 20, 24, 0.04);
+    }
+
+    .m10-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .m10-header__kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--m10-text-muted);
+    }
+    .m10-header__title {
+      margin: 4px 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--m10-text);
+    }
+    .m10-header__subtitle {
+      margin: 0;
+      max-width: 68ch;
+      font-size: 13px;
+      color: var(--m10-text-muted);
+      line-height: 1.5;
+    }
+
+    .m10-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--m10-surface-muted);
+      color: var(--m10-text-body);
+      border: 1px solid var(--m10-border);
+      white-space: nowrap;
+    }
+    .m10-tag--round { border-radius: 999px; }
+    .m10-tag--primary {
+      background: var(--m10-blue-soft);
+      color: var(--m10-blue-deep);
+      border-color: var(--m10-blue-border);
+    }
+    .m10-tag--success {
+      background: var(--m10-green-soft);
+      color: var(--m10-green);
+      border-color: var(--m10-green-border);
+    }
+    .m10-tag--warning {
+      background: var(--m10-amber-soft);
+      color: var(--m10-amber);
+      border-color: var(--m10-amber-border);
+    }
+    .m10-tag--danger {
+      background: var(--m10-red-soft);
+      color: var(--m10-red);
+      border-color: var(--m10-red-border);
+    }
+
+    .m10-preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--m10-border);
+    }
+    .m10-btn {
+      font-family: var(--m10-font);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--m10-text-body);
+      background: #ffffff;
+      border: 1px solid var(--m10-border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .m10-btn:hover { background: var(--m10-surface-muted); }
+    .m10-btn.active {
+      background: var(--m10-blue-deep);
+      color: #ffffff;
+      border-color: var(--m10-blue-deep);
+    }
+    .m10-btn--warning {
+      color: var(--m10-amber);
+      border-color: var(--m10-amber-border);
+      background: var(--m10-amber-soft);
+    }
+    .m10-btn--warning.active {
+      background: var(--m10-amber);
+      color: #ffffff;
+      border-color: var(--m10-amber);
+    }
+    .m10-btn--danger {
+      color: var(--m10-red);
+      border-color: var(--m10-red-border);
+      background: var(--m10-red-soft);
+    }
+    .m10-btn--danger.active {
+      background: var(--m10-red);
+      color: #ffffff;
+      border-color: var(--m10-red);
+    }
+
+    .m10-header__controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .m10-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+    }
+    .m10-field__label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--m10-text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    select.m10-select {
+      font-family: var(--m10-font);
+      font-size: 13px;
+      color: var(--m10-text);
+      background: #ffffff;
+      border: 1px solid var(--m10-border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      outline: none;
+    }
+    select.m10-select:focus {
+      border-color: var(--m10-blue);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.14);
+    }
+    input[type="range"].m10-range {
+      width: 100%;
+      accent-color: #0f172a;
+      cursor: pointer;
+    }
+
+    .m10-callout {
+      display: none;
+      border-radius: var(--m10-radius-tile);
+      padding: 13px 16px;
+      font-size: 13px;
+      border: 1px solid var(--m10-border);
+    }
+    .m10-callout.show { display: block; }
+    .m10-callout__title { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+    .m10-callout--danger {
+      background: var(--m10-red-soft);
+      border-color: var(--m10-red-border);
+      color: #7f1d1d;
+    }
+    .m10-callout--warning {
+      background: var(--m10-amber-soft);
+      border-color: var(--m10-amber-border);
+      color: #78350f;
+    }
+
+    /* StatCards (exact match Module11Page.tsx StatCard) -------------------- */
+    .m10-stat-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .m10-stat-card {
+      flex: 1 1 175px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #d6d6d6;
+    }
+    .m10-stat-card--accent {
+      background: var(--m10-blue-soft);
+      border-color: var(--m10-blue-border);
+    }
+    .m10-stat-card__label {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: #707070;
+      text-transform: uppercase;
+    }
+    .m10-stat-card__value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--m10-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .m10-stat-card__hint {
+      font-size: 11.5px;
+      color: #707070;
+      margin-top: 3px;
+    }
+
+    .m10-panel__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .m10-panel__title {
+      margin: 0 0 3px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--m10-text);
+    }
+    .m10-panel__subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--m10-text-muted);
+    }
+
+    .m10-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .m10-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Periods 10.1 --------------------------------------------------------- */
+    .m10-periods { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .m10-period {
+      background: var(--m10-surface-muted);
+      border: 1px solid var(--m10-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .m10-period__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .m10-observations { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .m10-observation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--m10-border);
+      font-size: 12px;
+    }
+
+    /* Swipe Slider & Map --------------------------------------------------- */
+    .compare-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 3;
+      border-radius: var(--m10-radius-tile);
+      overflow: hidden;
+      border: 1px solid var(--m10-border-strong);
+      background: var(--m10-surface-muted);
+      user-select: none;
+    }
+    .compare-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .compare-after-clip { position: absolute; inset: 0; overflow: hidden; }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(15, 23, 42, 0.55);
+      pointer-events: none;
+    }
+    .compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 5; }
+    .img-tag {
+      position: absolute;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--m10-text);
+      border: 1px solid var(--m10-border-strong);
+      z-index: 3;
+    }
+    .img-tag.left { left: 10px; }
+    .img-tag.right { right: 10px; }
+    .zone-labels {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .zone-labels span {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--m10-border-strong);
+    }
+    .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .side-card { position: relative; border-radius: var(--m10-radius-tile); overflow: hidden; border: 1px solid var(--m10-border); }
+    .side-card img { width: 100%; display: block; }
+
+    #map-container {
+      width: 100%;
+      aspect-ratio: 5 / 3;
+      border-radius: var(--m10-radius-tile);
+      overflow: hidden;
+      border: 1px solid var(--m10-border);
+      background: var(--m10-surface-muted);
+    }
+
+    table.m10-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.m10-table th, table.m10-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--m10-border);
+      text-align: left;
+    }
+    table.m10-table th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--m10-text-muted);
+      background: var(--m10-surface-muted);
+    }
+
+    .m10-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .m10-contract__json {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: var(--m10-radius-tile);
+      background: #0f172a;
+      color: #e5edff;
+      font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+    }
+    .m10-footnote {
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--m10-border);
+      font-size: 11.5px;
+      color: var(--m10-text-muted);
+    }
+    .m10-multi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navbar (persis src/shell/Navbar.tsx) -->
+    <header class="app-shell_navbar">
+      <div class="app-shell_navbar-brand">
+        <span class="app-shell_navbar-bold">Aerial</span>
+        <span>Analysis</span>
+      </div>
+      <div class="app-shell_navbar-end">
+        <span class="m10-tag m10-tag--round m10-tag--primary" id="data-source-badge">Memuat sumber data...</span>
+        <span class="m10-tag m10-tag--round" id="api-status">Terhubung ke Pure Engine</span>
+        <div class="app-shell_project-trigger" title="Active Project (Module 1)">
+          <span id="project-name-label">Proyek: Aerial Analytics Platform</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell_body">
+      <!-- Left Sidebar (persis src/shell/Sidebar.tsx & modules.ts milik Modul 11) -->
+      <nav class="app-shell_sidebar" aria-label="Navigasi modul">
+        <ul class="app-shell_menu">
+          <li>
+            <button type="button" class="app-shell_item" data-nav="m1-contract">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>Image &amp; Project Manager</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="app-shell_item" data-nav="m2-contract">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+              <span>Plugin System</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="app-shell_item" data-nav="map-section">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+              <span>Map Explorer</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="app-shell_item" data-nav="detail-section">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span>Area &amp; Plot Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="app-shell_item app-shell_item--active" aria-current="page" data-nav="top">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              <span>Temporal Change</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="app-shell_item" data-nav="m11-contract">
+              <svg class="app-shell_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>Dashboard &amp; Reporting</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="app-shell_sidebar-footer">
+          <strong>Status Arsitektur PF</strong>
+          Pure Core: <code>src/pure/</code> (0 mutasi)<br/>
+          I/O Boundary: <code>src/io/</code><br/>
+          Shell UI: Selaras <code>Modul 11</code>
+        </div>
+      </nav>
+
+      <!-- Main Scrollable Content -->
+      <div class="app-shell_content" id="scroll-root">
+        <main class="m10-page" id="top">
+          <!-- Page Header (matching Module11Page.tsx & Module10Page.tsx) -->
+          <section class="m10-header">
+            <div>
+              <div class="m10-header__kicker">MODULE 10 · SIMPLE TEMPORAL CHANGE ANALYSIS</div>
+              <h1 class="m10-header__title">Temporal Change Overview</h1>
+              <p class="m10-header__subtitle">
+                Membandingkan citra udara &amp; hasil plugin antar sesi (Modul 1.4 → Modul 2 → Modul 10),
+                menghasilkan layer spasial untuk <strong>Map Explorer (Modul 3.4)</strong> dan ringkasan
+                untuk <strong>Dashboard &amp; Reporting (Modul 11.5)</strong>.
+              </p>
+            </div>
+            <span class="m10-tag m10-tag--primary m10-tag--round" id="coverage-source-tag">Sumber: plugin</span>
+          </section>
+
+          <!-- Control Panel -->
+          <section class="m10-panel">
+            <div class="m10-preset-bar">
+              <button class="m10-btn active" data-preset="normal">1. Real Ortho: Sektor 1 → Balikpapan 1e</button>
+              <button class="m10-btn" data-preset="long">2. Real Ortho: Sektor 1 → Sawit Raya</button>
+              <button class="m10-btn" data-preset="multi">3. Multi-Sesi (3 Ortho Real)</button>
+              <button class="m10-btn m10-btn--warning" data-preset="empty">4. Uji Kondisi Kosong</button>
+              <button class="m10-btn m10-btn--danger" data-preset="err_date">5. Uji Galat: Urutan Waktu Terbalik</button>
+              <button class="m10-btn m10-btn--danger" data-preset="err_loc">6. Uji Galat: Lokasi Tidak Cocok</button>
+            </div>
+            <div id="platform-layers-strip" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--m10-green-soft);border:1px solid var(--m10-green-border);font-size:12px;color:#14532d;"></div>
+
+            <div class="m10-header__controls">
+              <label class="m10-field">
+                <span class="m10-field__label">Sesi baseline (Before)</span>
+                <select class="m10-select" id="before-select"></select>
+              </label>
+              <label class="m10-field">
+                <span class="m10-field__label">Sesi pembanding (After)</span>
+                <select class="m10-select" id="after-select"></select>
+              </label>
+              <label class="m10-field">
+                <span class="m10-field__label">Metrik Magnitude (10.6–10.7)</span>
+                <select class="m10-select" id="metric-select">
+                  <option value="vegetation_coverage">Tutupan Vegetasi (Plugin M5)</option>
+                  <option value="tree_count">Jumlah Pohon (Plugin M7)</option>
+                </select>
+              </label>
+              <label class="m10-field" style="flex:1 1 200px;">
+                <span class="m10-field__label">
+                  <span>Threshold Signifikansi (10.7)</span>
+                  <strong style="color:var(--m10-blue-deep);" id="threshold-val">10.0</strong>
+                </span>
+                <input class="m10-range" id="threshold-slider" type="range" min="0" max="30" step="1" value="10" />
+              </label>
+            </div>
+          </section>
+
+          <!-- Callouts: Error, Empty, Skipped -->
+          <div id="error-banner" class="m10-callout m10-callout--danger"></div>
+          <div id="empty-banner" class="m10-callout m10-callout--warning"></div>
+          <div id="skipped-banner" class="m10-callout m10-callout--warning"></div>
+
+          <!-- Results Root -->
+          <div id="results-root" style="display:flex;flex-direction:column;gap:18px;">
+            <!-- Stat Cards (persis gaya StatCard Module11Page.tsx) -->
+            <section class="m10-stat-row" id="kpi-grid"></section>
+
+            <!-- Multi-session breakdown -->
+            <section class="m10-panel" id="multi-panel" style="display:none;">
+              <div class="m10-panel__head">
+                <div>
+                  <h2 class="m10-panel__title">Analisis Multi-Sesi Berurutan (Rekursi `consecutive_pairs`)</h2>
+                  <p class="m10-panel__subtitle">Perbandingan antar-periode berurutan beserta ringkasan dari sesi awal ke sesi akhir.</p>
+                </div>
+                <span class="m10-tag m10-tag--primary m10-tag--round" id="multi-order"></span>
+              </div>
+              <div class="m10-multi-grid" id="multi-grid"></div>
+            </section>
+
+            <!-- Row 1: Imagery (10.1/10.2/10.8) + Map Layer (10.7 -> Modul 3.4) -->
+            <section class="m10-grid" id="map-section">
+              <div class="m10-panel">
+                <div class="m10-panel__head">
+                  <div>
+                    <h2 class="m10-panel__title">10.1, 10.2 &amp; 10.8 — Citra Sebelum &amp; Sesudah</h2>
+                    <p class="m10-panel__subtitle">Geser pemisah untuk melihat perubahan visual antar sesi.</p>
+                  </div>
+                  <button class="m10-btn" id="toggle-compare-mode">Mode: Swipe Slider</button>
+                </div>
+                <div id="imagery-box"></div>
+                <div class="m10-periods" id="periods-list"></div>
+              </div>
+
+              <div class="m10-panel">
+                <div class="m10-panel__head">
+                  <div>
+                    <h2 class="m10-panel__title">10.7 → Map Explorer (Modul 3.4)</h2>
+                    <p class="m10-panel__subtitle">Pratinjau layer poligon perubahan (merah = signifikan, hijau = stabil).</p>
+                  </div>
+                  <span class="m10-tag m10-tag--round" id="map-mode-label">Leaflet.js</span>
+                </div>
+                <div id="map-container"></div>
+                <p class="m10-footnote" id="layer-meta-note"></p>
+              </div>
+            </section>
+
+            <!-- Row 2: Magnitude Chart + Per-Location Table -->
+            <section class="m10-grid" id="detail-section">
+              <div class="m10-panel">
+                <div class="m10-panel__head">
+                  <div>
+                    <h2 class="m10-panel__title">10.6 &amp; 10.7 — Grafik Magnitude &amp; Threshold</h2>
+                    <p class="m10-panel__subtitle">Batang merah melewati garis threshold signifikansi.</p>
+                  </div>
+                </div>
+                <div id="chart-box"></div>
+              </div>
+
+              <div class="m10-panel">
+                <div class="m10-panel__head">
+                  <div>
+                    <h2 class="m10-panel__title">10.3 – 10.5 — Detail Perubahan per Lokasi</h2>
+                    <p class="m10-panel__subtitle">Data hasil plugin M5 (Vegetasi), M8 (Tutupan Lahan), dan M7 (Pohon).</p>
+                  </div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="m10-table">
+                    <thead>
+                      <tr>
+                        <th>Lokasi</th>
+                        <th>Vegetasi (10.3)</th>
+                        <th>Tutupan Lahan (10.4)</th>
+                        <th>Pohon (10.5)</th>
+                        <th>Magnitude / Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="detail-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- Integration Contract Inspector (for Module 3 & Module 11) -->
+            <section class="m10-panel" id="contracts-section">
+              <div class="m10-panel__head">
+                <div>
+                  <h2 class="m10-panel__title">Kontrak Integrasi Antar-Modul (JSON Live)</h2>
+                  <p class="m10-panel__subtitle">
+                    Format persis untuk <strong>Modul 3.4</strong> (<code>SpatialResultPayload</code>) dan
+                    <strong>Modul 11.5</strong> (<code>TemporalChangeResult</code> &amp; <code>ComparisonRecord</code>).
+                  </p>
+                </div>
+              </div>
+              <div class="m10-tabs">
+                <button class="m10-btn active" data-tab="m3">Output → Modul 3.4 (SpatialResultPayload)</button>
+                <button class="m10-btn" data-tab="m11">Output → Modul 11.5 (Dashboard &amp; Reporting)</button>
+                <button class="m10-btn" data-tab="report">Laporan Teks 10.8 (Pure)</button>
+                <button class="m10-btn" data-tab="raw">Input ← Modul 1.4 &amp; Modul 2</button>
+              </div>
+              <pre class="m10-contract__json" id="contract-viewer">Memuat data...</pre>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const state = {
+      sessions: [],
+      rawContracts: null,
+      lastPayload: null,
+      compareMode: "swipe",
+      swipePct: 50,
+      activeTab: "m3",
+      activePreset: "normal",
+      leafletMap: null,
+      leafletLayerGroup: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function init() {
+      const [sessRes, rawRes] = await Promise.all([
+        fetch("/api/sessions").then((r) => r.json()),
+        fetch("/api/raw-contracts").then((r) => r.json()),
+      ]);
+      state.sessions = sessRes.sessions || [];
+      state.realSessions = state.sessions.filter((s) => s.session_id !== "session-empty");
+      state.platformConnected = Boolean(sessRes.platform_connected);
+      state.rawContracts = rawRes;
+
+      $("project-name-label").textContent = sessRes.project_name || "Aerial Analytics Platform";
+      const badge = $("data-source-badge");
+      if (state.platformConnected) {
+        badge.textContent = `Live Read-Only: map_storage (${state.realSessions.length} Real Ortho)`;
+        badge.className = "m10-tag m10-tag--round m10-tag--success";
+      } else {
+        badge.textContent = "Local JSON Contracts";
+      }
+
+      const spLayers = sessRes.platform_spatial_layers || [];
+      if (spLayers.length > 0) {
+        const strip = $("platform-layers-strip");
+        strip.style.display = "block";
+        strip.innerHTML =
+          `<strong>Terintegrasi Langsung (Read-Only) dengan Layer Real Modul Lain (<code>Aerial-Analytics-Platform/map_storage/spatial_results</code>):</strong> ` +
+          spLayers.map((l) => `<span class="m10-tag" style="margin:2px 4px 0 0;">${l.layer_name} (${l.feature_count} fitur)</span>`).join("");
+      }
+
+      const beforeSel = $("before-select");
+      const afterSel = $("after-select");
+      state.sessions.forEach((s) => {
+        const ts = s.captured_at ? s.captured_at.replace("T", " ") : s.acquisition_date;
+        const label = `${s.name || s.session_id} [${ts}]`;
+        beforeSel.add(new Option(label, s.session_id));
+        afterSel.add(new Option(label, s.session_id));
+      });
+      if (state.realSessions.length >= 2) {
+        beforeSel.value = state.realSessions[0].session_id;
+        afterSel.value = state.realSessions[1].session_id;
+      }
+
+      bindEvents();
+      runPreset("normal");
+    }
+
+    function selectContractTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".m10-tabs .m10-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      renderContractTab();
+    }
+
+    function bindEvents() {
+      // Sidebar quick jump (keeps Temporal Change active, jumps to related contract/section)
+      document.querySelectorAll(".app-shell_item").forEach((item) => {
+        item.addEventListener("click", () => {
+          const target = item.dataset.nav;
+          if (target === "m1-contract" || target === "m2-contract") {
+            selectContractTab("raw");
+            $("contracts-section").scrollIntoView({ behavior: "smooth" });
+          } else if (target === "m11-contract") {
+            selectContractTab("m11");
+            $("contracts-section").scrollIntoView({ behavior: "smooth" });
+          } else if (target === "map-section" || target === "detail-section" || target === "top") {
+            $(target).scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      });
+
+      document.querySelectorAll(".m10-preset-bar .m10-btn").forEach((btn) => {
+        btn.addEventListener("click", () => runPreset(btn.dataset.preset));
+      });
+      $("before-select").addEventListener("change", () => runCustomSelection());
+      $("after-select").addEventListener("change", () => runCustomSelection());
+      $("metric-select").addEventListener("change", () => reRunActive());
+      $("threshold-slider").addEventListener("input", (e) => {
+        $("threshold-val").textContent = Number(e.target.value).toFixed(1);
+        reRunActive();
+      });
+      $("toggle-compare-mode").addEventListener("click", () => {
+        state.compareMode = state.compareMode === "swipe" ? "side" : "swipe";
+        $("toggle-compare-mode").textContent =
+          state.compareMode === "swipe" ? "Mode: Swipe Slider" : "Mode: Side-by-Side";
+        if (state.lastPayload) renderImagery(extractPrimary(state.lastPayload));
+      });
+      document.querySelectorAll(".m10-tabs .m10-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectContractTab(btn.dataset.tab));
+      });
+    }
+
+    function setActivePresetButton(name) {
+      state.activePreset = name;
+      document.querySelectorAll(".m10-preset-bar .m10-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === name);
+      });
+    }
+
+    function reRunActive() {
+      if (state.activePreset === "custom") {
+        runCustomSelection();
+      } else {
+        runPreset(state.activePreset);
+      }
+    }
+
+    async function runCustomSelection() {
+      setActivePresetButton("custom");
+      await callAnalyze({
+        session_ids: [$("before-select").value, $("after-select").value],
+        threshold: Number($("threshold-slider").value),
+        magnitude_source: $("metric-select").value,
+        preserve_order: true,
+      });
+    }
+
+    async function runPreset(preset) {
+      setActivePresetButton(preset);
+      const threshold = Number($("threshold-slider").value);
+      const metric = $("metric-select").value;
+
+      const real = state.realSessions || [];
+      const s0 = real[0]?.session_id || "session-2026-01";
+      const s1 = real[1]?.session_id || "session-2026-02";
+      const s4 = real[4]?.session_id || real[2]?.session_id || s1;
+      const s2 = real[2]?.session_id || s1;
+
+      if (preset === "normal") {
+        $("before-select").value = s0;
+        $("after-select").value = s1;
+        await callAnalyze({
+          session_ids: [s0, s1],
+          threshold,
+          magnitude_source: metric,
+        });
+      } else if (preset === "long") {
+        $("before-select").value = s0;
+        $("after-select").value = s4;
+        await callAnalyze({
+          session_ids: [s0, s4],
+          threshold,
+          magnitude_source: metric,
+        });
+      } else if (preset === "multi") {
+        $("before-select").value = s0;
+        $("after-select").value = s4;
+        await callAnalyze({
+          session_ids: [s0, s1, s4],
+          threshold,
+          magnitude_source: metric,
+        });
+      } else if (preset === "empty") {
+        $("before-select").value = "session-empty";
+        $("after-select").value = "session-empty";
+        await callAnalyze({
+          session_ids: ["session-empty", "session-empty"],
+          threshold,
+          magnitude_source: metric,
+        });
+      } else if (preset === "err_date") {
+        $("before-select").value = s4;
+        $("after-select").value = s0;
+        await callAnalyze({
+          session_ids: [s4, s0],
+          threshold,
+          magnitude_source: metric,
+          preserve_order: true,
+        });
+      } else if (preset === "err_loc") {
+        const img0 = real[0]?.image_path || "data/session_2026_01_before.png";
+        const img1 = real[1]?.image_path || "data/session_2026_02_after.png";
+        await callAnalyze({
+          threshold,
+          magnitude_source: metric,
+          custom_payload: {
+            before_session: {
+              id: "err-s1",
+              dateStart: "2026-10-26T05:00:00",
+              filePath: img0,
+            },
+            after_session: {
+              id: "err-s2",
+              dateStart: "2026-10-26T06:00:00",
+              filePath: img1,
+            },
+            before_plugin_result: {
+              plugins: { vegetation_coverage: { "sektor-barat": 60.0 } },
+            },
+            after_plugin_result: {
+              plugins: { vegetation_coverage: { "sektor-tidak-cocok": 72.0 } },
+            },
+          },
+        });
+      }
+    }
+
+    async function callAnalyze(reqBody) {
+      $("api-status").textContent = "Memproses...";
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reqBody),
+      });
+      const json = await res.json();
+      $("api-status").textContent = json.ok
+        ? "Result::Ok"
+        : `Result::Err (${json.error?.code || "ERROR"})`;
+      $("api-status").className = json.ok
+        ? "m10-tag m10-tag--round m10-tag--success"
+        : "m10-tag m10-tag--round m10-tag--danger";
+
+      $("error-banner").classList.remove("show");
+      $("empty-banner").classList.remove("show");
+      $("skipped-banner").classList.remove("show");
+
+      if (!json.ok) {
+        $("error-banner").innerHTML = `
+          <div class="m10-callout__title">Analisis tidak selesai (${json.error.code})</div>
+          <div>${json.error.message}</div>
+          <div style="font-size:11.5px;margin-top:6px;opacity:0.85;">
+            Ditangani secara fungsional melalui <code>Result::Err</code> di <code>src/pure/fp_utils.py</code> sehingga halaman tetap stabil.
+          </div>
+        `;
+        $("error-banner").classList.add("show");
+        $("results-root").style.display = "none";
+        return;
+      }
+
+      $("results-root").style.display = "flex";
+      state.lastPayload = json.data;
+      renderAll(json.data);
+    }
+
+    function extractPrimary(data) {
+      return data.multi_session ? data.overall : data;
+    }
+
+    function formatIdDate(dateStr) {
+      const parsed = new Date(`${String(dateStr).slice(0, 10)}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) return dateStr;
+      return parsed.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    function renderAll(data) {
+      const primary = extractPrimary(data);
+      const diff = primary.user_diff;
+      const m11 = primary.module_11_summary;
+      const m3 = primary.module_3_layer_data;
+
+      if (diff.coverage_sources) {
+        $("coverage-source-tag").textContent = `Sumber: ${diff.coverage_sources.before}`;
+      }
+
+      if (primary.is_empty) {
+        $("empty-banner").innerHTML = `
+          <div class="m10-callout__title">Kondisi Kosong (Empty State)</div>
+          <div>${diff.empty_reason}</div>
+        `;
+        $("empty-banner").classList.add("show");
+      }
+
+      const skipped = diff.skipped_images || [];
+      if (skipped.length > 0) {
+        const items = skipped
+          .map(
+            (s) =>
+              `<li><strong>${s.filePath}</strong> — ${
+                s.reason === "not_analysis_ready"
+                  ? "ditandai belum siap dianalisis oleh Modul 1.4"
+                  : "tidak punya waktu pengambilan (EXIF DateTimeOriginal)"
+              }</li>`
+          )
+          .join("");
+        $("skipped-banner").innerHTML = `
+          <div class="m10-callout__title">${skipped.length} citra dilewati (sesuai kontrak Modul 1.4 / <code>observations.rs</code>)</div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:12px;">${items}</ul>
+        `;
+        $("skipped-banner").classList.add("show");
+      }
+
+      if (data.multi_session) {
+        $("multi-panel").style.display = "block";
+        $("multi-order").textContent = data.session_order.join(" → ");
+        $("multi-grid").innerHTML = data.consecutive_comparisons
+          .map((step, i) => {
+            const s11 = step.module_11_summary;
+            return `
+              <div class="m10-stat-card" style="padding:14px;">
+                <div class="m10-stat-card__label">Tahap ${i + 1} · ${s11.period.days_between} hari</div>
+                <div style="font-size:14px;font-weight:700;margin-top:4px;">${s11.period.period_label}</div>
+                <div class="m10-stat-card__hint" style="line-height:1.6;">
+                  Vegetasi: <strong>${s11.vegetation_summary.avg_change >= 0 ? "+" : ""}${s11.vegetation_summary.avg_change} pp</strong><br/>
+                  Tutupan Lahan: <strong>${s11.land_cover_summary.changed_count} berubah</strong> · Net Pohon: <strong>${s11.tree_count_summary.net_change >= 0 ? "+" : ""}${s11.tree_count_summary.net_change}</strong><br/>
+                  Signifikan: <strong style="color:var(--m10-red);">${s11.significant_change_summary.significant_locations.join(", ") || "-"}</strong>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } else {
+        $("multi-panel").style.display = "none";
+      }
+
+      // StatCards (exact match Module11Page.tsx)
+      const avgVeg = m11.vegetation_summary.avg_change;
+      const netTree = m11.tree_count_summary.net_change;
+      const sigCount = m11.significant_change_summary.significant_count;
+      $("kpi-grid").innerHTML = `
+        <div class="m10-stat-card m10-stat-card--accent">
+          <div class="m10-stat-card__label" style="color:var(--m10-blue-deep);">Latest Comparison (10.3)</div>
+          <div class="m10-stat-card__value" style="color:var(--m10-blue-deep);">
+            ${avgVeg >= 0 ? "+" : ""}${avgVeg} pp
+          </div>
+          <div class="m10-stat-card__hint">${m11.vegetation_summary.avg_before}% → ${m11.vegetation_summary.avg_after}% · ${m11.period.days_between} hari</div>
+        </div>
+        <div class="m10-stat-card">
+          <div class="m10-stat-card__label">Observation Period</div>
+          <div class="m10-stat-card__value" style="font-size:16px;margin-top:10px;">
+            ${formatIdDate(m11.period.before_date)} → ${formatIdDate(m11.period.after_date)}
+          </div>
+          <div class="m10-stat-card__hint">${m11.period.period_label}</div>
+        </div>
+        <div class="m10-stat-card">
+          <div class="m10-stat-card__label">Land-Cover Changed</div>
+          <div class="m10-stat-card__value">${m11.land_cover_summary.changed_count} / ${m11.land_cover_summary.total_locations}</div>
+          <div class="m10-stat-card__hint">${Object.keys(m11.land_cover_summary.transitions).join(", ") || "tidak ada transisi"}</div>
+        </div>
+        <div class="m10-stat-card">
+          <div class="m10-stat-card__label">Tree Count Delta</div>
+          <div class="m10-stat-card__value" style="color:${netTree >= 0 ? "var(--m10-green)" : "var(--m10-red)"}">
+            ${netTree >= 0 ? "+" : ""}${netTree}
+          </div>
+          <div class="m10-stat-card__hint">${m11.tree_count_summary.total_before} → ${m11.tree_count_summary.total_after} pohon</div>
+        </div>
+        <div class="m10-stat-card">
+          <div class="m10-stat-card__label">Significant Areas</div>
+          <div class="m10-stat-card__value" style="color:${sigCount > 0 ? "var(--m10-red)" : "var(--m10-green)"}">
+            ${sigCount}
+          </div>
+          <div class="m10-stat-card__hint">${m11.significant_change_summary.significant_locations.join(", ") || "di bawah threshold"}</div>
+        </div>
+      `;
+
+      renderImagery(primary);
+      renderPeriodsList(diff);
+      renderMap(m3);
+      renderChart(diff);
+      renderTable(diff);
+      renderContractTab();
+    }
+
+    function normalizeImgUrl(path) {
+      return path.startsWith("/") ? path : `/${path}`;
+    }
+
+    function renderImagery(primary) {
+      const ba = primary.user_diff.before_after;
+      const beforeUrl = normalizeImgUrl(ba.before.image_path);
+      const afterUrl = normalizeImgUrl(ba.after.image_path);
+
+      if (state.compareMode === "side") {
+        $("imagery-box").innerHTML = `
+          <div class="side-by-side">
+            <div class="side-card">
+              <span class="img-tag left">Sebelum (${ba.before.acquisition_date})</span>
+              <img src="${beforeUrl}" alt="Before imagery" />
+            </div>
+            <div class="side-card">
+              <span class="img-tag right">Sesudah (${ba.after.acquisition_date})</span>
+              <img src="${afterUrl}" alt="After imagery" />
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      $("imagery-box").innerHTML = `
+        <div class="compare-wrap">
+          <img src="${beforeUrl}" alt="Before imagery" />
+          <div class="compare-after-clip" id="after-clip" style="clip-path: inset(0 0 0 ${state.swipePct}%);">
+            <img src="${afterUrl}" alt="After imagery" />
+          </div>
+          <div class="compare-divider" id="swipe-divider" style="left:${state.swipePct}%;"></div>
+          <span class="img-tag left">Sebelum (${ba.before.acquisition_date})</span>
+          <span class="img-tag right">Sesudah (${ba.after.acquisition_date})</span>
+          <div class="zone-labels">
+            <span>Sektor Barat</span><span>Sektor Tengah</span><span>Sektor Timur</span>
+          </div>
+          <input class="compare-range" type="range" min="0" max="100" value="${state.swipePct}" id="swipe-range" />
+        </div>
+      `;
+      $("swipe-range").addEventListener("input", (e) => {
+        state.swipePct = Number(e.target.value);
+        $("after-clip").style.clipPath = `inset(0 0 0 ${state.swipePct}%)`;
+        $("swipe-divider").style.left = `${state.swipePct}%`;
+      });
+    }
+
+    function renderPeriodsList(diff) {
+      const grouped = diff.multi_date_images || {};
+      const dates = Object.keys(grouped);
+      $("periods-list").innerHTML = dates
+        .map(
+          (dt) => `
+          <div class="m10-period">
+            <div class="m10-period__head">
+              <span>10.1 · ${formatIdDate(dt)}</span>
+              <span class="m10-tag">${grouped[dt].length} citra</span>
+            </div>
+            <ul class="m10-observations">
+              ${grouped[dt]
+                .map(
+                  (p) => `
+                <li class="m10-observation">
+                  <strong>${p.split("/").pop()}</strong>
+                  <span style="color:var(--m10-text-muted);">${p}</span>
+                </li>
+              `
+                )
+                .join("")}
+            </ul>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderMap(m3) {
+      const container = $("map-container");
+      const features = m3.spatial_results || m3.diff_features || [];
+      $("layer-meta-note").innerHTML = `Layer ID: <code>${m3.layer_id || "-"}</code> · Nama: <strong>${m3.layer_name || "-"}</strong> · Display: <code>${m3.display_preference?.type || "polygon"}</code>`;
+
+      if (typeof L !== "undefined" && features.some((f) => f.geometry)) {
+        $("map-mode-label").textContent = "Leaflet.js Live Layer";
+        if (!state.leafletMap) {
+          container.innerHTML = "";
+          state.leafletMap = L.map("map-container", { zoomControl: true }).setView([-1.15, 116.865], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap",
+          }).addTo(state.leafletMap);
+          state.leafletLayerGroup = L.layerGroup().addTo(state.leafletMap);
+        } else {
+          state.leafletLayerGroup.clearLayers();
+        }
+
+        const allLatLngs = [];
+        features.forEach((f) => {
+          if (!f.geometry || f.geometry.type !== "Polygon") return;
+          const latlngs = f.geometry.coordinates[0].map(([lng, lat]) => [lat, lng]);
+          latlngs.forEach((pt) => allLatLngs.push(pt));
+          const isSig = f.properties.is_significant;
+          const color = isSig ? "#b42318" : "#15803d";
+          const poly = L.polygon(latlngs, {
+            color,
+            fillColor: color,
+            fillOpacity: 0.35,
+            weight: 2,
+          }).addTo(state.leafletLayerGroup);
+
+          const veg = f.properties.vegetation_change;
+          const lc = f.properties.land_cover_change;
+          const tr = f.properties.tree_count_change;
+          const mg = f.properties.magnitude_and_significance;
+          poly.bindPopup(`
+            <strong>${f.location_id}</strong> (${isSig ? "SIGNIFIKAN" : "Stabil"})<br/>
+            Vegetasi: ${veg ? `${veg.before}% → ${veg.after}% (${veg.change >= 0 ? "+" : ""}${veg.change} pp)` : "-"}<br/>
+            Tutupan Lahan: ${lc ? `${lc.before} → ${lc.after}` : "-"}<br/>
+            Pohon: ${tr ? `${tr.before} → ${tr.after} (${tr.change >= 0 ? "+" : ""}${tr.change})` : "-"}<br/>
+            Magnitude: ${mg ? `${mg.magnitude} (${mg.level})` : "-"}
+          `);
+          poly.bindTooltip(`${f.location_id}: ${isSig ? "SIGNIFIKAN" : "Stabil"}`, {
+            permanent: true,
+            direction: "center",
+          });
+        });
+        if (allLatLngs.length > 0) {
+          state.leafletMap.fitBounds(allLatLngs, { padding: [24, 24] });
+        }
+        setTimeout(() => state.leafletMap.invalidateSize(), 100);
+        return;
+      }
+
+      $("map-mode-label").textContent = features.length ? "SVG Geo-Overlay (Offline)" : "Layer Kosong";
+      if (state.leafletMap) {
+        state.leafletMap.remove();
+        state.leafletMap = null;
+      }
+      if (!features.length) {
+        container.innerHTML = `
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--m10-text-muted);padding:20px;text-align:center;font-size:13px;">
+            Tidak ada fitur layer spasial pada kondisi kosong ini.
+          </div>
+        `;
+        return;
+      }
+      const colW = 540 / features.length;
+      const rects = features
+        .map((f, i) => {
+          const isSig = f.properties.is_significant;
+          const fill = isSig ? "rgba(180,35,24,0.16)" : "rgba(21,128,61,0.14)";
+          const stroke = isSig ? "#b42318" : "#15803d";
+          const x = 30 + i * colW;
+          const mg = f.properties.magnitude_and_significance;
+          return `
+            <rect x="${x}" y="35" width="${colW - 10}" height="240" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+            <text x="${x + (colW - 10) / 2}" y="140" text-anchor="middle" fill="#1b1f27" font-size="16" font-weight="700">${f.location_id}</text>
+            <text x="${x + (colW - 10) / 2}" y="165" text-anchor="middle" fill="${stroke}" font-size="12" font-weight="700">${isSig ? "SIGNIFIKAN" : "STABIL"}</text>
+            <text x="${x + (colW - 10) / 2}" y="188" text-anchor="middle" fill="#5b6472" font-size="11">Magnitude: ${mg ? mg.magnitude : "-"}</text>
+          `;
+        })
+        .join("");
+      container.innerHTML = `<svg viewBox="0 0 600 310" width="100%" height="100%">${rects}</svg>`;
+    }
+
+    function renderChart(diff) {
+      const items = diff.change_area_detection.all || [];
+      if (!items.length) {
+        $("chart-box").innerHTML = `
+          <div style="padding:36px 16px;text-align:center;color:var(--m10-text-muted);font-size:13px;">
+            Tidak ada data magnitude untuk digambarkan pada kondisi kosong.
+          </div>
+        `;
+        return;
+      }
+      const threshold = Number(diff.threshold ?? 10);
+      const maxVal = Math.max(threshold + 5, ...items.map((i) => i.magnitude), 10);
+      const chartH = 190;
+      const baseY = 215;
+      const barSpace = 440 / items.length;
+      const barW = Math.min(72, barSpace * 0.55);
+      const threshY = baseY - (threshold / maxVal) * chartH;
+
+      const bars = items
+        .map((item, idx) => {
+          const h = (item.magnitude / maxVal) * chartH;
+          const x = 70 + idx * barSpace + (barSpace - barW) / 2;
+          const y = baseY - h;
+          const fill = item.significant ? "#b42318" : "#0066cc";
+          return `
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${fill}" opacity="0.9" />
+            <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="#1b1f27" font-size="12" font-weight="700">${item.magnitude}</text>
+            <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" fill="#1b1f27" font-size="12" font-weight="600">${item.location_id}</text>
+            <text x="${x + barW / 2}" y="${baseY + 34}" text-anchor="middle" fill="#5b6472" font-size="10.5">${item.direction} (${item.level})</text>
+          `;
+        })
+        .join("");
+
+      $("chart-box").innerHTML = `
+        <svg viewBox="0 0 540 260" width="100%" style="display:block;">
+          <line x1="55" y1="${baseY}" x2="520" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5" />
+          <line x1="55" y1="20" x2="55" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5" />
+          ${bars}
+          <line x1="55" y1="${threshY}" x2="520" y2="${threshY}" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4" />
+          <text x="515" y="${threshY - 6}" text-anchor="end" fill="#b45309" font-size="11" font-weight="700">Threshold = ${threshold.toFixed(1)}</text>
+        </svg>
+      `;
+    }
+
+    function renderTable(diff) {
+      const vegMap = Object.fromEntries((diff.vegetation_coverage_change.by_location || []).map((x) => [x.location_id, x]));
+      const lcMap = Object.fromEntries((diff.land_cover_change.all || []).map((x) => [x.location_id, x]));
+      const trMap = Object.fromEntries((diff.tree_count_change || []).map((x) => [x.location_id, x]));
+      const sigMap = Object.fromEntries((diff.change_area_detection.all || []).map((x) => [x.location_id, x]));
+
+      const locs = [...new Set([...Object.keys(vegMap), ...Object.keys(lcMap), ...Object.keys(trMap), ...Object.keys(sigMap)])].sort();
+      if (!locs.length) {
+        $("detail-tbody").innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--m10-text-muted);padding:24px;">Data kosong — belum ada deteksi lokasi.</td></tr>`;
+        return;
+      }
+
+      $("detail-tbody").innerHTML = locs
+        .map((loc) => {
+          const v = vegMap[loc];
+          const l = lcMap[loc];
+          const t = trMap[loc];
+          const s = sigMap[loc];
+          return `
+            <tr>
+              <td><strong>${loc}</strong></td>
+              <td>${v ? `${v.before}% → ${v.after}% <span class="m10-tag ${v.change >= 0 ? "m10-tag--success" : "m10-tag--danger"}">${v.change >= 0 ? "+" : ""}${v.change} pp</span>` : "-"}</td>
+              <td>${l ? `${l.before} → ${l.after} <span class="m10-tag ${l.changed ? "m10-tag--warning" : ""}">${l.changed ? "BERUBAH" : "TETAP"}</span>` : "-"}</td>
+              <td>${t ? `${t.before} → ${t.after} <span class="m10-tag ${t.change > 0 ? "m10-tag--success" : t.change < 0 ? "m10-tag--danger" : ""}">${t.change >= 0 ? "+" : ""}${t.change}</span>` : "-"}</td>
+              <td>${s ? `${s.magnitude} (${s.level}) <span class="m10-tag ${s.significant ? "m10-tag--danger" : "m10-tag--success"}">${s.significant ? "SIGNIFIKAN" : "NORMAL"}</span>` : "-"}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderContractTab() {
+      if (!state.lastPayload) return;
+      const primary = extractPrimary(state.lastPayload);
+      const viewer = $("contract-viewer");
+      if (state.activeTab === "m3") {
+        viewer.textContent = JSON.stringify(primary.module_3_layer_data, null, 2);
+      } else if (state.activeTab === "m11") {
+        viewer.textContent = JSON.stringify(primary.module_11_summary, null, 2);
+      } else if (state.activeTab === "report") {
+        viewer.textContent = primary.user_diff.text_report;
+      } else {
+        viewer.textContent = JSON.stringify(state.rawContracts, null, 2);
+      }
+    }
+
+    init().catch((err) => {
+      $("error-banner").innerHTML = `<div class="m10-callout__title">Gagal memuat UI</div><div>${err}</div>`;
+      $("error-banner").classList.add("show");
+    });
+  </script>
+</body>
+</html>

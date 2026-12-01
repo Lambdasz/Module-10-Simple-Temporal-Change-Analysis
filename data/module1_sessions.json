@@ -1,0 +1,151 @@
+{
+  "source_module": "Module 1.4: Aerial Image & Project Manager (models/session.rs schema)",
+  "project_name": "LAMBDAZ - KalimantanBio Monitoring",
+  "projectId": "proj-lambdaz-001",
+  "sessions": {
+    "session-2026-01": {
+      "id": "session-2026-01",
+      "session_id": "session-2026-01",
+      "projectId": "proj-lambdaz-001",
+      "name": "Sesi Baseline Januari 2026",
+      "dateStart": "2026-01-10T07:30:00",
+      "dateEnd": "2026-01-10T08:15:00",
+      "acquisition_date": "2026-01-10",
+      "status": "active",
+      "images": [
+        {
+          "id": "img-20260110-001",
+          "sessionId": "session-2026-01",
+          "filePath": "data/session_2026_01_before.png",
+          "locationLat": -1.1502,
+          "locationLon": 116.8651,
+          "capturedAt": "2026-01-10T07:30:00",
+          "gpsAltitudeM": 120.5,
+          "width": 600,
+          "height": 360,
+          "format": "jpeg",
+          "make": "DJI",
+          "cameraModel": "Mavic 3",
+          "analysisReady": true
+        },
+        {
+          "id": "img-20260110-raw",
+          "sessionId": "session-2026-01",
+          "filePath": "data/session_2026_01_raw_only.dng",
+          "locationLat": -1.1502,
+          "locationLon": 116.8651,
+          "capturedAt": "2026-01-10T07:31:00",
+          "gpsAltitudeM": 120.5,
+          "width": 600,
+          "height": 360,
+          "format": "dng",
+          "make": "DJI",
+          "cameraModel": "Mavic 3",
+          "analysisReady": false
+        }
+      ],
+      "metadata": {
+        "project": "LAMBDAZ-KalimantanBio",
+        "crs": "EPSG:4326",
+        "region": "Kalimantan Timur",
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]]
+      }
+    },
+    "session-2026-02": {
+      "id": "session-2026-02",
+      "session_id": "session-2026-02",
+      "projectId": "proj-lambdaz-001",
+      "name": "Sesi Monitoring Februari 2026",
+      "dateStart": "2026-02-10T08:00:00",
+      "dateEnd": "2026-02-10T08:45:00",
+      "acquisition_date": "2026-02-10",
+      "status": "active",
+      "images": [
+        {
+          "id": "img-20260210-001",
+          "sessionId": "session-2026-02",
+          "filePath": "data/session_2026_02_after.png",
+          "locationLat": -1.1502,
+          "locationLon": 116.8651,
+          "capturedAt": "2026-02-10T08:00:00",
+          "gpsAltitudeM": 121.0,
+          "width": 600,
+          "height": 360,
+          "format": "jpeg",
+          "make": "DJI",
+          "cameraModel": "Mavic 3",
+          "analysisReady": true
+        }
+      ],
+      "metadata": {
+        "project": "LAMBDAZ-KalimantanBio",
+        "crs": "EPSG:4326",
+        "region": "Kalimantan Timur",
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]]
+      }
+    },
+    "session-2026-03": {
+      "id": "session-2026-03",
+      "session_id": "session-2026-03",
+      "projectId": "proj-lambdaz-001",
+      "name": "Sesi Monitoring Maret 2026",
+      "dateStart": "2026-03-15T07:45:00",
+      "dateEnd": "2026-03-15T08:20:00",
+      "acquisition_date": "2026-03-15",
+      "status": "active",
+      "images": [
+        {
+          "id": "img-20260315-001",
+          "sessionId": "session-2026-03",
+          "filePath": "data/session_2026_03_latest.png",
+          "locationLat": -1.1502,
+          "locationLon": 116.8651,
+          "capturedAt": "2026-03-15T07:45:00",
+          "gpsAltitudeM": 119.8,
+          "width": 600,
+          "height": 360,
+          "format": "jpeg",
+          "make": "DJI",
+          "cameraModel": "Mavic 3",
+          "analysisReady": true
+        }
+      ],
+      "metadata": {
+        "project": "LAMBDAZ-KalimantanBio",
+        "crs": "EPSG:4326",
+        "region": "Kalimantan Timur",
+        "bounds": [[-1.160, 116.850], [-1.140, 116.880]]
+      }
+    },
+    "session-empty": {
+      "id": "session-empty",
+      "session_id": "session-empty",
+      "projectId": "proj-lambdaz-001",
+      "name": "Sesi Kosong (Belum Ada Hasil Plugin)",
+      "dateStart": "2026-04-01T08:00:00",
+      "dateEnd": "2026-04-01T08:10:00",
+      "acquisition_date": "2026-04-01",
+      "status": "active",
+      "images": [
+        {
+          "id": "img-20260401-001",
+          "sessionId": "session-empty",
+          "filePath": "data/session_2026_03_latest.png",
+          "locationLat": -1.1502,
+          "locationLon": 116.8651,
+          "capturedAt": "2026-04-01T08:00:00",
+          "gpsAltitudeM": 120.0,
+          "width": 600,
+          "height": 360,
+          "format": "jpeg",
+          "analysisReady": true
+        }
+      ],
+      "metadata": {
+        "project": "LAMBDAZ-KalimantanBio",
+        "crs": "EPSG:4326",
+        "region": "Kalimantan Timur"
+      }
+    }
+  }
+}

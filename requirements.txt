@@ -1,0 +1,3 @@
+# Core Module 10 berjalan penuh dengan Python 3.12 Standard Library (tanpa dependency eksternal).
+# Dependency opsional hanya diperlukan untuk rendering grafik gambar di M10.8 (visualize_changes):
+matplotlib>=3.8
