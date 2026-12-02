@@ -1,15 +1,12 @@
 """
-Pengujian Integrasi Antar-Modul, Kasus Tepi (Edge Cases), dan Live HTTP UI Server.
+Pengujian Integrasi Antar-Modul, Kasus Tepi (Edge Cases), Live map_storage,
+dan Konektor SQLite Read-Only untuk Module 10.
 """
 
-import json
 import sqlite3
 import tempfile
-import threading
 import unittest
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 from src.io import (
     DEFAULT_MODULE1_PATH,
@@ -18,12 +15,10 @@ from src.io import (
     create_json_session_provider,
     create_platform_plugin_executor,
     create_platform_session_provider,
-    create_server,
     create_sqlite_plugin_executor,
     create_sqlite_session_provider,
     detect_platform_root,
     discover_platform_sessions,
-    handle_analyze_request,
 )
 from src.pure import (
     calculate_vegetation_change,
@@ -154,78 +149,6 @@ class TestIntegrationAndEdgeCases(unittest.TestCase):
         )
         self.assertTrue(out[0]["significant"])
 
-    def test_http_ui_server_end_to_end(self):
-        server = create_server(host="127.0.0.1", port=0, use_live_platform=False)
-        port = server.server_address[1]
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            base = f"http://127.0.0.1:{port}"
-
-            # 1. Halaman utama UI HTML
-            with urlopen(f"{base}/") as r:
-                self.assertEqual(r.status, 200)
-                html = r.read().decode("utf-8")
-                self.assertIn("Simple Temporal Change Analysis", html)
-
-            # 2. Sample citra PNG nyata tersaji
-            with urlopen(f"{base}/data/session_2026_01_before.png") as r:
-                self.assertEqual(r.status, 200)
-                self.assertTrue(r.read().startswith(b"\x89PNG"))
-
-            # 3. API sessions
-            with urlopen(f"{base}/api/sessions") as r:
-                sessions_doc = json.loads(r.read().decode("utf-8"))
-                self.assertTrue(sessions_doc["ok"])
-                self.assertGreaterEqual(len(sessions_doc["sessions"]), 3)
-
-            # 4. POST /api/analyze normal
-            req = Request(
-                f"{base}/api/analyze",
-                data=json.dumps(
-                    {
-                        "session_ids": ["session-2026-01", "session-2026-02"],
-                        "threshold": 10.0,
-                        "magnitude_source": "vegetation_coverage",
-                    }
-                ).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urlopen(req) as r:
-                payload = json.loads(r.read().decode("utf-8"))
-                self.assertTrue(payload["ok"])
-                self.assertEqual(
-                    payload["data"]["module_3_layer_data"]["significant_location_ids"],
-                    ["area-A", "area-C"],
-                )
-
-            # 5. POST /api/analyze error state -> HTTP 422 dengan Result::Err JSON
-            bad_req = Request(
-                f"{base}/api/analyze",
-                data=json.dumps(
-                    {
-                        "session_ids": ["session-2026-02", "session-2026-01"],
-                        "preserve_order": True,
-                    }
-                ).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with self.assertRaises(HTTPError) as ctx:
-                urlopen(bad_req)
-            self.assertEqual(ctx.exception.code, 422)
-            err_body = json.loads(ctx.exception.read().decode("utf-8"))
-            self.assertFalse(err_body["ok"])
-        finally:
-            server.shutdown()
-            server.server_close()
-
-    def test_handle_analyze_invalid_threshold_returns_400(self):
-        status, body = handle_analyze_request({"threshold": "bukan_angka"})
-        self.assertEqual(status, 400)
-        self.assertFalse(body["ok"])
-
     def test_live_platform_map_storage_integration_readonly(self):
         platform_root = detect_platform_root()
         if platform_root is None:
@@ -247,32 +170,8 @@ class TestIntegrationAndEdgeCases(unittest.TestCase):
         self.assertTrue(res.is_ok)
         data = res.value
         self.assertFalse(data["is_empty"])
-        self.assertEqual(
-            len(data["module_3_layer_data"]["spatial_results"]), 3
-        )
-        self.assertIn(
-            "ExG live", data["user_diff"]["coverage_sources"]["before"]
-        )
-
-        # Uji HTTP server mode live serving /platform-media PNG asli
-        server = create_server(
-            host="127.0.0.1", port=0, platform_root=platform_root, use_live_platform=True
-        )
-        port = server.server_address[1]
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            base = f"http://127.0.0.1:{port}"
-            with urlopen(f"{base}/api/sessions") as r:
-                sdoc = json.loads(r.read().decode("utf-8"))
-                self.assertTrue(sdoc["platform_connected"])
-                self.assertGreaterEqual(len(sdoc["platform_spatial_layers"]), 1)
-            with urlopen(f"{base}/platform-media/images/{real_ids[0]}/display.png") as r:
-                self.assertEqual(r.status, 200)
-                self.assertTrue(r.read(8).startswith(b"\x89PNG"))
-        finally:
-            server.shutdown()
-            server.server_close()
+        self.assertEqual(len(data["module_3_layer_data"]["spatial_results"]), 3)
+        self.assertIn("ExG live", data["user_diff"]["coverage_sources"]["before"])
 
     def test_sqlite_readonly_connector_matches_tauri_schema(self):
         with tempfile.TemporaryDirectory() as tmpdir:

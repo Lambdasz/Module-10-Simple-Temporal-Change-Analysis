@@ -52,7 +52,7 @@ def visualize_changes(
     except ImportError as exc:
         raise ImportError(
             "matplotlib diperlukan untuk rendering gambar lokal di visualize_changes. "
-            "Install dengan: pip install matplotlib, atau gunakan Web UI: python src/main.py --serve"
+            "Install dengan: pip install matplotlib"
         ) from exc
 
     has_chart = len(viz_data["chart_series"]) > 0

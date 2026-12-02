@@ -1,20 +1,21 @@
 """
-Entry Point CLI & UI Launcher untuk Module 10 (Simple Temporal Change Analysis).
+Entry Point CLI untuk Module 10 (Simple Temporal Change Analysis).
 
 Otomatis membaca data nyata secara READ-ONLY dari `Aerial-Analytics-Platform-main/map_storage/`
-(7 citra orthomosaic Balikpapan + spatial_results nyata dari modul lain).
+(7 citra orthomosaic Balikpapan + spatial_results nyata dari modul lain), dan menghasilkan
+output yang 100% sesuai kontrak UI & backend repo utama (Modul 3.4 & Modul 11.5).
 
 Cara pakai:
-1. Jalankan Web UI interaktif (terintegrasi langsung dengan data nyata platform):
-   python src/main.py --serve
-
-2. Jalankan analisis CLI langsung pada data ortho nyata platform:
+1. Jalankan analisis langsung pada data ortho nyata platform:
    python src/main.py
 
-3. Sambungkan langsung ke database SQLite aplikasi Tauri (mode read-only):
-   python src/main.py --serve --db path/ke/app.db
+2. Jalankan analisis multi-sesi atau custom threshold:
+   python src/main.py --sessions ortho_1792991095943 ortho_1792991238248 ortho_1792991777684 --threshold 10
 
-4. Mode JSON bridge (siap dipanggil dari Rust/Tauri):
+3. Sambungkan langsung ke database SQLite aplikasi Tauri (mode read-only):
+   python src/main.py --db path/ke/app.db --sessions <id_before> <id_after>
+
+4. Mode JSON bridge (siap dipanggil dari backend/UI repo utama):
    python src/main.py --input payload.json --output hasil.json
 """
 
@@ -43,7 +44,6 @@ from src.io.platform_connector import (  # noqa: E402
     detect_platform_root,
     discover_platform_sessions,
 )
-from src.io.ui_server import serve_ui  # noqa: E402
 from src.pure.temporal_pipeline import (  # noqa: E402
     analyze_temporal_from_raw_payloads,
     safe_run_temporal_analysis,
@@ -52,18 +52,7 @@ from src.pure.temporal_pipeline import (  # noqa: E402
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Module 10: Simple Temporal Change Analysis (Live Integrated)"
-    )
-    parser.add_argument(
-        "--serve",
-        action="store_true",
-        help="Jalankan Web UI interaktif Module 10 di http://127.0.0.1:8010",
-    )
-    parser.add_argument(
-        "--port",
-        type=int,
-        default=8010,
-        help="Port server Web UI (default: 8010)",
+        description="Module 10: Simple Temporal Change Analysis"
     )
     parser.add_argument(
         "--db",
@@ -107,15 +96,6 @@ def main() -> None:
         help="Path opsional untuk menyimpan hasil JSON.",
     )
     args = parser.parse_args()
-
-    if args.serve:
-        serve_ui(
-            host="127.0.0.1",
-            port=args.port,
-            db_path=args.db,
-            use_live_platform=not args.local_json,
-        )
-        return
 
     if args.input:
         payload = load_json_file(args.input)
