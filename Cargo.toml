@@ -1,0 +1,37 @@
+[package]
+name = "module-10-temporal-change-analysis"
+version = "1.0.0"
+edition = "2021"
+description = "Module 10: Simple Temporal Change Analysis — Functional Programming in Rust (Aerial Analytics Platform)"
+license = "MIT"
+
+[lib]
+name = "module_10_temporal_change"
+path = "src/lib.rs"
+
+[[bin]]
+name = "module-10-cli"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.zune-core]
+opt-level = 3

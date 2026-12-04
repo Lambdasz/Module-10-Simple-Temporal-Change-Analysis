@@ -50,11 +50,13 @@
           "pluginId": "tree-detection-counting",
           "executionId": "exec-202601-m7",
           "metrics": {
-            "tree_counts": {
-              "area-A": 120,
-              "area-B": 80,
-              "area-C": 50
-            }
+            "tree_count": 250,
+            "execution_status": "success",
+            "model_name": "yolo11-tree",
+            "confidence_threshold": 0.35,
+            "analysis_area_m2": 10000.0,
+            "tree_density": 250.0,
+            "tree_density_unit": "per_ha"
           },
           "artifacts": {},
           "createdAt": "2026-01-10T08:32:00Z"
@@ -127,11 +129,13 @@
           "pluginId": "tree-detection-counting",
           "executionId": "exec-202602-m7",
           "metrics": {
-            "tree_counts": {
-              "area-A": 105,
-              "area-B": 95,
-              "area-C": 50
-            }
+            "tree_count": 225,
+            "execution_status": "success",
+            "model_name": "yolo11-tree",
+            "confidence_threshold": 0.35,
+            "analysis_area_m2": 10000.0,
+            "tree_density": 225.0,
+            "tree_density_unit": "per_ha"
           },
           "artifacts": {},
           "createdAt": "2026-02-10T09:02:00Z"
@@ -204,11 +208,13 @@
           "pluginId": "tree-detection-counting",
           "executionId": "exec-202603-m7",
           "metrics": {
-            "tree_counts": {
-              "area-A": 98,
-              "area-B": 108,
-              "area-C": 74
-            }
+            "tree_count": 280,
+            "execution_status": "success",
+            "model_name": "yolo11-tree",
+            "confidence_threshold": 0.35,
+            "analysis_area_m2": 14000.0,
+            "tree_density": 200.0,
+            "tree_density_unit": "per_ha"
           },
           "artifacts": {},
           "createdAt": "2026-03-15T08:42:00Z"
